@@ -30,9 +30,12 @@ A wrong answer here is worse than no answer: an employee who is told the wrong n
 
 ```bash
 python data/generate.py --me your.email@example.com   # use the email your invitation was sent to
-pip install -r requirements.txt
-python -m pytest            # the sample tests: they fail until you write your code
+python -m pip install -r requirements.txt
+python -m pytest -q -p no:cacheprovider
 ```
+
+The assistant and sample tests are implemented in this project. If you use the included virtual environment on
+Windows, run `.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider` instead of the last command.
 
 `generate.py` makes **your own** `data/handbook.md` and `data/sample_qa.json`. Every student's handbook has
 different numbers, so please use the email your invitation was sent to.
@@ -130,13 +133,14 @@ numbers in your generated file. For an interactive prompt instead, run `python -
 To run the checks after generating the handbook, use:
 
 ```powershell
-python -m pytest -q
+python -m pytest -q -p no:cacheprovider
 ```
 
 `tests/test_sample.py` checks the assignment's generated examples. `tests/test_qa.py` makes a separate, temporary
 handbook from a fixed synthetic test identity. It checks 20 supported questions, four unsupported questions, use
 of the current work-from-home policy, a two-part question, and a question that tries to override the handbook.
-The test handbook is built in memory and does not replace your generated data.
+The test handbook is built in memory and does not replace your generated data. The full suite currently passes
+36 tests: 28 of our own checks and eight generated sample questions.
 
 ### How the code works
 
@@ -164,3 +168,13 @@ proper BM25 or hybrid search implementation.
 AI assistance was used to implement and explain parts of this project and to help draft these notes. The code and
 tests should be reviewed and understood by the person submitting them; update this note with any additional tools
 you use and be prepared to explain the design in your own video.
+
+### Before submitting
+
+- Keep this project as the only assignment problem in the repository and keep the provided `assistant` package and
+  function names unchanged.
+- Run the test command above on your generated handbook.
+- Push the work to the repository's default branch and make the GitHub repository public.
+- Do not commit generated handbook/sample data or API keys. The provided `.gitignore` excludes generated data.
+- Record a screen-and-voice demo of at most five minutes. Show normal answers and one refusal, then explain one
+  design choice in your own words.

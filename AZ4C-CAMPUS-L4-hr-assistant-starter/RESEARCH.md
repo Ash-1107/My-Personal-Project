@@ -19,10 +19,11 @@ for a section citation. The parser keeps each table in the section that introduc
 | Vector search | Embeds text and query as vectors, then ranks by semantic closeness | Finding paraphrases with little word overlap | Numeric policy details can be confused; needs an embedding model and dependencies |
 | Hybrid | Combines keyword and vector rankings | Both exact terms and paraphrases | More moving parts and thresholds to tune |
 
-**I chose:** a small weighted keyword search with term rarity and a few transparent phrase/topic rules. It has no
-external model dependency and treats distinctive terms and table keys as useful evidence. This is BM25-inspired
-but is not a formal BM25 implementation. Background: [Rank-BM25 project and usage](https://github.com/dorianbrown/rank_bm25)
-and the [information retrieval overview of BM25](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf#page=274).
+**I chose:** a small weighted keyword search with term rarity and transparent phrase/topic rules. It needs no
+external model and gives weight to section terms and table keys. This is BM25-inspired, not formal BM25. I
+researched BM25 and vector/hybrid approaches but did not run those alternatives against this test set; the numbers
+below measure only the implemented method. Background: [Rank-BM25 project and usage](https://github.com/dorianbrown/rank_bm25)
+and an [information retrieval overview of BM25](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf#page=274).
 
 ## 3. Stopping made-up answers
 
@@ -41,18 +42,20 @@ parking reimbursement, and an empty question. Additional checks cover two-part q
 
 | Measure | Result |
 | --- | --- |
-| Questions in the core test set | 24 |
+| Core test questions | 24 (20 covered, 4 uncovered) |
 | Right fact and section (covered questions) | 20 / 20 |
 | Not covered: said “ask HR” | 4 / 4 |
-| Core set total | 24 / 24 |
+| Full pytest suite, including eight generated samples and extra behavior checks | 36 / 36 passed |
 
-These results are from running the same 24 cases directly against the in-memory test handbook. The project
-environment currently has no `pytest` module installed, so the pytest command itself still needs dependencies
-installed with `python -m pip install -r requirements.txt` before running the full suite.
+The full suite was run with the project virtual environment using `python -m pytest -q -p no:cacheprovider`.
+All 36 tests passed. The 24-question core set uses a fixed synthetic handbook in memory; eight sample questions
+use the generated handbook in `data/`. These results are from this local set, not the assignment's hidden handbook
+or a comparison against BM25/vector search.
 
 **What could be wrong:** a new phrasing may not overlap enough with its policy section, or two sections may share
 many words. The conservative threshold can refuse a covered question. The hand-written topic rules also need
 updating if policy headings change.
 
-**What I would try next:** add harder paraphrases and more two-part tests, report precision and refusal rates for
-each category, then compare the current search with BM25 and a hybrid retriever on the same test set.
+**What I would try next:** add harder paraphrases and more two-part questions, track false answers and unnecessary
+refusals separately, then implement BM25 and a hybrid retriever and compare all three methods on the same held-out
+questions.
